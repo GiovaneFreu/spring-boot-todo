@@ -2,7 +2,7 @@ package com.example.springboottodo.controller;
 
 import com.example.springboottodo.dto.AuthResponseDto;
 import com.example.springboottodo.dto.LoginRequestDto;
-import com.example.springboottodo.dto.UserRequestDto;
+import com.example.springboottodo.dto.RegisterRequestDto;
 import com.example.springboottodo.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -37,15 +37,15 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @Operation(summary = "Registrar usuário", description = "Registra um novo usuário no sistema")
+    @Operation(summary = "Registrar usuário", description = "Registra um novo usuário no sistema, sempre com a role USER")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Usuário registrado com sucesso",
                     content = @Content(schema = @Schema(implementation = AuthResponseDto.class))),
             @ApiResponse(responseCode = "409", description = "Username ou email já existe"),
             @ApiResponse(responseCode = "400", description = "Dados de entrada inválidos")
     })
-    public ResponseEntity<AuthResponseDto> register(@Valid @RequestBody UserRequestDto userRequest) {
-        AuthResponseDto response = authService.register(userRequest);
+    public ResponseEntity<AuthResponseDto> register(@Valid @RequestBody RegisterRequestDto registerRequest) {
+        AuthResponseDto response = authService.register(registerRequest);
         return ResponseEntity.ok(response);
     }
 }

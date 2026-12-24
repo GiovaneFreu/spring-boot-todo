@@ -5,15 +5,14 @@ echo ""
 
 BASE_URL="http://localhost:8080/api"
 
-echo "1. Registrando um usuário ADMIN..."
-ADMIN_RESPONSE=$(curl -s -X POST "$BASE_URL/auth/register" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "admin",
-    "email": "admin@test.com",
-    "password": "123456",
-    "role": "ADMIN"
-  }')
+# O cadastro público só cria USER. Inicie a API com ADMIN_USERNAME, ADMIN_EMAIL e
+# ADMIN_PASSWORD e rode este script com os mesmos ADMIN_USERNAME e ADMIN_PASSWORD.
+: "${ADMIN_USERNAME:?defina ADMIN_USERNAME}"
+: "${ADMIN_PASSWORD:?defina ADMIN_PASSWORD}"
+
+echo "1. Fazendo login com o usuário ADMIN..."
+ADMIN_RESPONSE=$(jq -n --arg u "$ADMIN_USERNAME" --arg p "$ADMIN_PASSWORD" '{username: $u, password: $p}' |
+  curl -s -X POST "$BASE_URL/auth/login" -H "Content-Type: application/json" -d @-)
 
 echo "Resposta: $ADMIN_RESPONSE"
 ADMIN_TOKEN=$(echo $ADMIN_RESPONSE | jq -r '.token')
@@ -26,8 +25,7 @@ USER_RESPONSE=$(curl -s -X POST "$BASE_URL/auth/register" \
   -d '{
     "username": "user1",
     "email": "user1@test.com",
-    "password": "123456",
-    "role": "USER"
+    "password": "123456"
   }')
 
 echo "Resposta: $USER_RESPONSE"

@@ -1,5 +1,6 @@
 package com.example.springboottodo.repository;
 
+import com.example.springboottodo.entity.Role;
 import com.example.springboottodo.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -16,4 +17,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
+
+    boolean existsByRole(Role role);
 }
