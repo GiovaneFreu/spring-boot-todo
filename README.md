@@ -166,7 +166,7 @@ src/main/java/com/example/springboottodo/
 - `DELETE /api/users/{id}` - Deletar usuário
 
 #### TODOs
-- `GET /api/todos` - Listar TODOs do usuário autenticado
+- `GET /api/todos?page=0&size=20` - Listar TODOs do usuário autenticado, dos mais novos para os mais antigos (até 100 por página; os itens vêm em `content`, e os totais em `page`)
 - `GET /api/todos/{id}` - Buscar TODO específico
 - `POST /api/todos` - Criar novo TODO
 - `PUT /api/todos/{id}` - Atualizar TODO
@@ -276,6 +276,8 @@ curl -X POST https://spring-boot-todo-sw5k.onrender.com/api/todos \
 - Usernames únicos no sistema
 
 ## Testes
+
+Os testes de API e de repositório usam o PostgreSQL configurado em `application.properties` e desfazem o que gravam.
 
 ```bash
 # Executar todos os testes
