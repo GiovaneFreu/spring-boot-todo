@@ -9,29 +9,32 @@ import com.example.springboottodo.repository.TodoRepository;
 import com.example.springboottodo.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class TodoService {
 
+    // O id desempata tarefas criadas no mesmo instante, para nenhuma se repetir entre páginas
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt", "id");
+
     private final TodoRepository todoRepository;
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
 
-    public List<TodoResponseDto> getAllTodos() {
+    public Page<TodoResponseDto> getAllTodos(Pageable pageable) {
         User currentUser = getCurrentUser();
-        return todoRepository.findByUserIdOrderByCreatedAtDesc(currentUser.getId())
-                .stream()
-                .map(todo -> modelMapper.map(todo, TodoResponseDto.class))
-                .collect(Collectors.toList());
+        Pageable newestFirst = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), NEWEST_FIRST);
+        return todoRepository.findByUserId(currentUser.getId(), newestFirst)
+                .map(todo -> modelMapper.map(todo, TodoResponseDto.class));
     }
 
     public TodoResponseDto getTodoById(Long id) {
@@ -60,7 +63,8 @@ public class TodoService {
         todo.setDescription(todoRequest.getDescription());
         todo.setCompleted(todoRequest.getCompleted());
 
-        Todo updatedTodo = todoRepository.save(todo);
+        // O updatedAt só muda no flush; sem ele, a resposta sairia com a data antiga
+        Todo updatedTodo = todoRepository.saveAndFlush(todo);
         return modelMapper.map(updatedTodo, TodoResponseDto.class);
     }
 
