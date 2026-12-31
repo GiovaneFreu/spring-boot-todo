@@ -2,8 +2,9 @@ package com.example.springboottodo.service;
 
 import com.example.springboottodo.dto.AuthResponseDto;
 import com.example.springboottodo.dto.LoginRequestDto;
-import com.example.springboottodo.dto.UserRequestDto;
+import com.example.springboottodo.dto.RegisterRequestDto;
 import com.example.springboottodo.dto.UserResponseDto;
+import com.example.springboottodo.entity.Role;
 import com.example.springboottodo.entity.User;
 import com.example.springboottodo.exception.DuplicateResourceException;
 import com.example.springboottodo.exception.ResourceNotFoundException;
@@ -48,17 +49,20 @@ public class AuthService {
         return new AuthResponseDto(token, userResponse);
     }
 
-    public AuthResponseDto register(UserRequestDto userRequest) {
-        if (userRepository.existsByUsername(userRequest.getUsername())) {
+    public AuthResponseDto register(RegisterRequestDto registerRequest) {
+        if (userRepository.existsByUsername(registerRequest.getUsername())) {
             throw new DuplicateResourceException("Username já existe");
         }
 
-        if (userRepository.existsByEmail(userRequest.getEmail())) {
+        if (userRepository.existsByEmail(registerRequest.getEmail())) {
             throw new DuplicateResourceException("Email já existe");
         }
 
-        User user = modelMapper.map(userRequest, User.class);
-        user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        User user = new User();
+        user.setUsername(registerRequest.getUsername());
+        user.setEmail(registerRequest.getEmail());
+        user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
+        user.setRole(Role.USER);
 
         User savedUser = userRepository.save(user);
 

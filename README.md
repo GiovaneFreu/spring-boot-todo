@@ -156,7 +156,7 @@ src/main/java/com/example/springboottodo/
 
 #### Autenticação
 - `POST /api/auth/login` - Realizar login
-- `POST /api/auth/register` - Registrar novo usuário
+- `POST /api/auth/register` - Registrar novo usuário (sempre com role USER)
 
 #### Usuários (ADMIN apenas)
 - `GET /api/users` - Listar todos os usuários
@@ -212,8 +212,7 @@ curl -X POST https://spring-boot-todo-sw5k.onrender.com/api/auth/register \
   -d '{
     "username": "testuser",
     "email": "test@example.com",
-    "password": "password123",
-    "role": "USER"
+    "password": "password123"
   }'
 
 # Fazer login
@@ -251,6 +250,9 @@ curl -X POST https://spring-boot-todo-sw5k.onrender.com/api/todos \
 | `JWT_SECRET` | Chave secreta para JWT | `mySecretKey123...` |
 | `JWT_EXPIRATION` | Tempo de expiração do JWT (ms) | `86400000` (24h) |
 | `PORT` | Porta da aplicação | `8080` |
+| `ADMIN_USERNAME` | Username do primeiro administrador | vazio |
+| `ADMIN_EMAIL` | Email do primeiro administrador | vazio |
+| `ADMIN_PASSWORD` | Senha do primeiro administrador | vazio |
 
 ## Segurança
 
@@ -260,6 +262,9 @@ curl -X POST https://spring-boot-todo-sw5k.onrender.com/api/todos \
 - Refresh automático não implementado (pode ser adicionado)
 
 ### Autorização
+- **Cadastro público**: cria sempre um USER; uma role enviada no pedido é ignorada
+- **Primeiro ADMIN**: criado ao iniciar a aplicação quando `ADMIN_USERNAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` estão definidas e ainda não existe nenhum ADMIN
+- **Demais ADMINs**: criados por um ADMIN em `POST /api/users`
 - **Endpoints públicos**: `/api/auth/**`, `/swagger-ui/**`, `/v3/api-docs/**`
 - **USER role**: Acesso aos próprios TODOs
 - **ADMIN role**: Acesso total ao sistema, incluindo gestão de usuários
